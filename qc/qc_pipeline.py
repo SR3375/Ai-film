@@ -59,10 +59,32 @@ def positive_number(*values):
     return None
 
 
+def packet_duration(path, fps):
+    data = json.loads(run(
+        "ffprobe", "-v", "error", "-select_streams", "V:0", "-show_packets",
+        "-show_entries", "packet=pts_time,dts_time,duration_time", "-of", "json", str(path),
+    ))
+    packets = data.get("packets", [])
+    frame_interval = 1 / fps if fps else 0
+    spans = []
+    for packet in packets:
+        start = packet.get("pts_time")
+        if start in (None, "N/A"):
+            start = packet.get("dts_time")
+        if start in (None, "N/A"):
+            continue
+        start = float(start)
+        length = positive_number(packet.get("duration_time")) or frame_interval
+        spans.append((start, start + length))
+    if spans:
+        return round(max(end for _, end in spans) - min(start for start, _ in spans), 6) or None
+    return len(packets) * frame_interval or None
+
+
 def probe(path):
     data = json.loads(run(
         "ffprobe", "-v", "error", "-select_streams", "V:0",
-        "-show_streams", "-show_format", "-of", "json", str(path),
+        "-show_streams", "-of", "json", str(path),
     ))
     if not data.get("streams"):
         raise ValueError("No video stream")
@@ -74,13 +96,13 @@ def probe(path):
     )
     if round(float(rotation) / 90) % 2:
         width, height = height, width
-    video_duration = positive_number(stream.get("duration"))
+    fps = positive_number(stream.get("avg_frame_rate"), stream.get("r_frame_rate"))
+    duration = positive_number(stream.get("duration")) or packet_duration(path, fps)
     return {
         "width": width,
         "height": height,
-        "fps": positive_number(stream.get("avg_frame_rate"), stream.get("r_frame_rate")),
-        "duration_sec": video_duration or positive_number(data.get("format", {}).get("duration")),
-        "video_duration_sec": video_duration,
+        "fps": fps,
+        "duration_sec": duration,
         "color_transfer": stream.get("color_transfer"),
         "stream_index": stream["index"],
     }
@@ -382,14 +404,10 @@ def render(path, shot, out_dir, reviewed_sha256):
             "-c:a", "aac", "-movflags", "+faststart", "graded.mp4", cwd=work,
         )
         candidate = work / "graded.mp4"
-        output_duration = probe(candidate)["video_duration_sec"]
-        source_duration = shot["media"]["video_duration_sec"]
+        output_duration = probe(candidate)["duration_sec"]
+        source_duration = shot["media"]["duration_sec"]
         frame_interval = 1 / shot["media"]["fps"]
-        # If the input has no video-track duration, rely on the strict decode above:
-        # the container duration could include an audio tail that is not part of the video.
-        if output_duration is None or (
-            source_duration is not None and output_duration + frame_interval < source_duration
-        ):
+        if output_duration is None or output_duration + frame_interval < source_duration:
             raise IncompleteGradeError("Graded video is shorter than its source")
         if file_sha256(path) != reviewed_sha256:
             shot["privacy_review"] = "pending"

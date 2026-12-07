@@ -52,9 +52,9 @@ class ShotQCTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shot = {"shot_id": "CH1-01", "graded_output": None,
-                    "media": {"stream_index": 0, "video_duration_sec": 8, "fps": 30, "color_transfer": None}}
+                    "media": {"stream_index": 0, "duration_sec": 8, "fps": 30, "color_transfer": None}}
             with patch.object(qc, "run") as ffmpeg, patch.object(qc, "probe") as probe:
-                probe.return_value = {"duration_sec": 8, "video_duration_sec": 6}
+                probe.return_value = {"duration_sec": 6}
                 with self.assertRaises(qc.IncompleteGradeError):
                     qc.render(root / "source.mp4", shot, root, "unused")
             self.assertIn("-xerror", ffmpeg.call_args.args)
@@ -62,20 +62,27 @@ class ShotQCTests(unittest.TestCase):
             self.assertIsNone(shot["graded_output"])
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
-    def test_render_accepts_mkv_with_audio_longer_than_video(self):
+    def test_mkv_uses_picture_duration_when_audio_outlasts_video(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            source = root / "source.mkv"
-            qc.run("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=128x128:r=30:d=1",
-                   "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+            source = root / "CH1-01_source.mkv"
+            qc.run("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=128x128:r=30:d=6",
+                   "-f", "lavfi", "-i", "sine=frequency=440:duration=10",
                    "-c:v", "libx264", "-c:a", "aac", str(source))
-            media = qc.probe(source)
-            self.assertIsNone(media["video_duration_sec"])
-            self.assertGreater(media["duration_sec"], 1.5)
-            shot = {"shot_id": "CH1-01", "media": media}
+            metadata = json.loads(qc.run(
+                "ffprobe", "-v", "error", "-select_streams", "V:0",
+                "-show_streams", "-show_format", "-of", "json", str(source),
+            ))
+            self.assertIsNone(metadata["streams"][0].get("duration"))
+            self.assertGreater(float(metadata["format"]["duration"]), 8)
+            shot = qc.inspect(source, source.name, qc.face_models(), "clear")
+            media = shot["media"]
+            self.assertAlmostEqual(media["duration_sec"], 6, delta=1 / media["fps"])
+            self.assertIn("duration", {issue["check"] for issue in shot["issues"]})
+            self.assertLessEqual(shot["trim_window"]["end_sec"], media["duration_sec"])
             qc.render(source, shot, root, qc.file_sha256(source))
             self.assertAlmostEqual(
-                qc.probe(root / shot["graded_output"])["video_duration_sec"], 1, delta=1 / media["fps"],
+                qc.probe(root / shot["graded_output"])["duration_sec"], 6, delta=1 / media["fps"],
             )
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
