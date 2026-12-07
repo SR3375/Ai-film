@@ -86,6 +86,25 @@ class ShotQCTests(unittest.TestCase):
             )
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_truncated_mkv_is_rejected_by_probe_and_grade(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "CH1-01_truncated.mkv"
+            qc.run("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=128x128:r=30:d=8",
+                   "-c:v", "libx264", str(source))
+            shot = {"shot_id": "CH1-01", "media": qc.probe(source)}
+            original = source.read_bytes()
+            source.write_bytes(original[:len(original) * 2 // 3])
+
+            with contextlib.redirect_stderr(io.StringIO()):
+                inspected = qc.inspect(source, source.name, qc.face_models(), "clear")
+            self.assertEqual(inspected["verdict"], "RESHOOT")
+            self.assertIsNone(inspected["trim_window"])
+            with self.assertRaisesRegex(ValueError, "File ended prematurely"):
+                qc.render(source, shot, root, qc.file_sha256(source))
+            self.assertFalse((root / "CH1-01.mp4").exists())
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_render_converts_rgb_lut_pixels_to_bt709(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

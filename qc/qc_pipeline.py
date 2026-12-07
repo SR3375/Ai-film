@@ -40,9 +40,9 @@ LOOKS = {
 }
 
 
-def run(*args, cwd=None):
+def run(*args, cwd=None, reject_error_output=False):
     result = subprocess.run(args, cwd=cwd, capture_output=True, check=False)
-    if result.returncode:
+    if result.returncode or (reject_error_output and result.stderr.strip()):
         errors = result.stderr.decode(errors="replace").strip().splitlines()
         raise ValueError(f"{args[0]}: {errors[-1] if errors else 'command failed'}")
     return result.stdout
@@ -63,6 +63,7 @@ def packet_duration(path, fps):
     data = json.loads(run(
         "ffprobe", "-v", "error", "-select_streams", "V:0", "-show_packets",
         "-show_entries", "packet=pts_time,dts_time,duration_time", "-of", "json", str(path),
+        reject_error_output=True,
     ))
     packets = data.get("packets", [])
     frame_interval = 1 / fps if fps else 0
@@ -402,6 +403,7 @@ def render(path, shot, out_dir, reviewed_sha256):
             "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-threads", "4",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "aac", "-movflags", "+faststart", "graded.mp4", cwd=work,
+            reject_error_output=True,
         )
         candidate = work / "graded.mp4"
         output_duration = probe(candidate)["duration_sec"]
