@@ -263,7 +263,9 @@ def classify(shot, privacy_review):
         if media["fps"] is None or min(abs(media["fps"] - fps) for fps in (30, 60)) > 0.5:
             add_issue(shot, "frame_rate", "RESHOOT",
                       "Set 30 fps for standard coverage or 60 fps for planned slow motion.")
-        if (media["duration_sec"] or 0) < 8:
+        # Packet timestamps can round the last frame's duration down.
+        frame_interval = 1 / media["fps"] if media["fps"] else 0
+        if (media["duration_sec"] or 0) + frame_interval < 8:
             add_issue(shot, "duration", "RESHOOT",
                       "Record 10–15 seconds; hold the phone still for two seconds at both ends.")
         if len(frames) < 3:

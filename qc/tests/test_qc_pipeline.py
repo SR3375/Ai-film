@@ -105,6 +105,19 @@ class ShotQCTests(unittest.TestCase):
             self.assertFalse((root / "CH1-01.mp4").exists())
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_mkv_duration_gate_allows_one_frame_of_timestamp_rounding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "CH1-01_source.mkv"
+            models = qc.face_models()
+            for duration, too_short in ((8, False), (7.9, True)):
+                with self.subTest(duration=duration):
+                    qc.run("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                           f"testsrc2=s=128x128:r=60:d={duration}", "-c:v", "libx264", str(source))
+                    shot = qc.inspect(source, source.name, models, "clear")
+                    self.assertAlmostEqual(shot["media"]["duration_sec"], duration, delta=0.002)
+                    self.assertEqual("duration" in {issue["check"] for issue in shot["issues"]}, too_short)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_render_converts_rgb_lut_pixels_to_bt709(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
