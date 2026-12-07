@@ -3,6 +3,12 @@ footage/raw/**/*.mp4
 footage/raw/**/*.mov
 footage/raw/**/*.MP4
 footage/raw/**/*.MOV
+footage/raw/**/*.wav
+footage/raw/**/*.WAV
+footage/raw/**/*.mp3
+footage/raw/**/*.MP3
+footage/raw/**/*.m4a
+footage/raw/**/*.M4A
 footage/graded/**/*.mp4
 footage/graded/**/*.mov
 assets/stock/**/*.mp4
