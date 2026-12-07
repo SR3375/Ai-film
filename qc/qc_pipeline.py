@@ -59,7 +59,7 @@ def positive_number(*values):
     return None
 
 
-def probe(path):
+def probe(path, *, video_duration_only=False):
     data = json.loads(run(
         "ffprobe", "-v", "error", "-select_streams", "V:0",
         "-show_streams", "-show_format", "-of", "json", str(path),
@@ -78,7 +78,9 @@ def probe(path):
         "width": width,
         "height": height,
         "fps": positive_number(stream.get("avg_frame_rate"), stream.get("r_frame_rate")),
-        "duration_sec": positive_number(stream.get("duration"), data.get("format", {}).get("duration")),
+        "duration_sec": positive_number(
+            stream.get("duration"), None if video_duration_only else data.get("format", {}).get("duration")
+        ),
         "color_transfer": stream.get("color_transfer"),
         "stream_index": stream["index"],
     }
@@ -356,6 +358,10 @@ def write_lut(path, chapter):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+class IncompleteGradeError(ValueError):
+    pass
+
+
 def render(path, shot, out_dir, reviewed_sha256):
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{shot['shot_id']}.mp4"
@@ -367,19 +373,24 @@ def render(path, shot, out_dir, reviewed_sha256):
             filters.append(HDR_TO_SDR)
         filters.extend(("format=gbrp", "lut3d=file=chapter.cube", "format=yuv420p"))
         run(
-            "ffmpeg", "-v", "error", "-nostdin", "-threads", "2", "-i", str(path),
+            "ffmpeg", "-v", "error", "-xerror", "-nostdin", "-threads", "2", "-i", str(path),
             "-map", f"0:{shot['media']['stream_index']}", "-map", "0:a:0?",
             "-filter_threads", "2", "-vf", ",".join(filters),
             "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-threads", "4",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "aac", "-movflags", "+faststart", "graded.mp4", cwd=work,
         )
+        candidate = work / "graded.mp4"
+        output_duration = probe(candidate, video_duration_only=True)["duration_sec"]
+        frame_interval = 1 / shot["media"]["fps"]
+        if output_duration is None or output_duration + frame_interval < shot["media"]["duration_sec"]:
+            raise IncompleteGradeError("Graded video is shorter than its source")
         if file_sha256(path) != reviewed_sha256:
             shot["privacy_review"] = "pending"
             add_issue(shot, "privacy", "FIX",
                       "Source changed after privacy verification. Review the entire current file before exporting.")
             return
-        (work / "graded.mp4").replace(target)
+        candidate.replace(target)
     shot["graded_output"] = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else target.name
 
 
@@ -516,11 +527,19 @@ def main(argv=None):
             continue
         try:
             render(path, shot, graded_dir, verified_hashes[shot["source"]])
+        except IncompleteGradeError as exc:
+            failed = True
+            print(f"{shot['source']}: {exc}", file=sys.stderr)
+            shot["trim_window"] = None
+            add_issue(shot, "graded_output", "FIX",
+                      "Grade was shorter than expected. Download the complete original and rerun; "
+                      "reshoot if the original is damaged.")
         except (ValueError, OSError) as exc:
             failed = True
             print(f"{shot['source']}: {str(exc).replace(str(path), shot['source'])}", file=sys.stderr)
             add_issue(shot, "graded_output", "FIX",
-                      "Grade failed. Check FFmpeg filters/encoder and output permissions, then run QC again.")
+                      "Grade failed. Check that the download is complete, check FFmpeg and output "
+                      "permissions, then rerun. Reshoot if the original cannot be decoded.")
 
     report = {
         "date": args.date.isoformat(),

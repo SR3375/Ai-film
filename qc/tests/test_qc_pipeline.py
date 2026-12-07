@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -46,6 +47,20 @@ class ShotQCTests(unittest.TestCase):
             self.assertIsNone(shot["trim_window"])
             self.assertIsNone(shot["graded_output"])
             self.assertEqual(qc.inspect(path, path.name, qc.face_models(), "unsafe")["verdict"], "RESHOOT")
+
+    def test_render_does_not_publish_short_video_even_if_ffmpeg_succeeds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shot = {"shot_id": "CH1-01", "graded_output": None,
+                    "media": {"stream_index": 0, "duration_sec": 8, "fps": 30, "color_transfer": None}}
+            with patch.object(qc, "run") as ffmpeg, patch.object(qc, "probe") as probe:
+                probe.return_value = {"duration_sec": 6}
+                with self.assertRaises(qc.IncompleteGradeError):
+                    qc.render(root / "source.mp4", shot, root, "unused")
+            self.assertIn("-xerror", ffmpeg.call_args.args)
+            self.assertEqual(probe.call_args.kwargs, {"video_duration_only": True})
+            self.assertFalse((root / "CH1-01.mp4").exists())
+            self.assertIsNone(shot["graded_output"])
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_4k_video_reports_and_exports_only_after_review(self):
