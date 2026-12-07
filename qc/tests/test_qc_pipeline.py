@@ -52,15 +52,29 @@ class ShotQCTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shot = {"shot_id": "CH1-01", "graded_output": None,
-                    "media": {"stream_index": 0, "duration_sec": 8, "fps": 30, "color_transfer": None}}
+                    "media": {"stream_index": 0, "video_duration_sec": 8, "fps": 30, "color_transfer": None}}
             with patch.object(qc, "run") as ffmpeg, patch.object(qc, "probe") as probe:
-                probe.return_value = {"duration_sec": 6}
+                probe.return_value = {"duration_sec": 8, "video_duration_sec": 6}
                 with self.assertRaises(qc.IncompleteGradeError):
                     qc.render(root / "source.mp4", shot, root, "unused")
             self.assertIn("-xerror", ffmpeg.call_args.args)
-            self.assertEqual(probe.call_args.kwargs, {"video_duration_only": True})
             self.assertFalse((root / "CH1-01.mp4").exists())
             self.assertIsNone(shot["graded_output"])
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_render_accepts_mkv_with_audio_longer_than_video(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.mkv"
+            qc.run("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=128x128:r=30:d=1",
+                   "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+                   "-c:v", "libx264", "-c:a", "aac", str(source))
+            media = qc.probe(source)
+            self.assertIsNone(media["video_duration_sec"])
+            self.assertGreater(media["duration_sec"], 1.5)
+            shot = {"shot_id": "CH1-01", "media": media}
+            qc.render(source, shot, root, qc.file_sha256(source))
+            self.assertAlmostEqual(qc.probe(root / shot["graded_output"])["video_duration_sec"], 1)
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_render_converts_rgb_lut_pixels_to_bt709(self):

@@ -59,7 +59,7 @@ def positive_number(*values):
     return None
 
 
-def probe(path, *, video_duration_only=False):
+def probe(path):
     data = json.loads(run(
         "ffprobe", "-v", "error", "-select_streams", "V:0",
         "-show_streams", "-show_format", "-of", "json", str(path),
@@ -74,13 +74,13 @@ def probe(path, *, video_duration_only=False):
     )
     if round(float(rotation) / 90) % 2:
         width, height = height, width
+    video_duration = positive_number(stream.get("duration"))
     return {
         "width": width,
         "height": height,
         "fps": positive_number(stream.get("avg_frame_rate"), stream.get("r_frame_rate")),
-        "duration_sec": positive_number(
-            stream.get("duration"), None if video_duration_only else data.get("format", {}).get("duration")
-        ),
+        "duration_sec": video_duration or positive_number(data.get("format", {}).get("duration")),
+        "video_duration_sec": video_duration,
         "color_transfer": stream.get("color_transfer"),
         "stream_index": stream["index"],
     }
@@ -382,9 +382,14 @@ def render(path, shot, out_dir, reviewed_sha256):
             "-c:a", "aac", "-movflags", "+faststart", "graded.mp4", cwd=work,
         )
         candidate = work / "graded.mp4"
-        output_duration = probe(candidate, video_duration_only=True)["duration_sec"]
+        output_duration = probe(candidate)["video_duration_sec"]
+        source_duration = shot["media"]["video_duration_sec"]
         frame_interval = 1 / shot["media"]["fps"]
-        if output_duration is None or output_duration + frame_interval < shot["media"]["duration_sec"]:
+        # If the input has no video-track duration, rely on the strict decode above:
+        # the container duration could include an audio tail that is not part of the video.
+        if output_duration is None or (
+            source_duration is not None and output_duration + frame_interval < source_duration
+        ):
             raise IncompleteGradeError("Graded video is shorter than its source")
         if file_sha256(path) != reviewed_sha256:
             shot["privacy_review"] = "pending"
