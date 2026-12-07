@@ -1,8 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35970025/README.md)
-
-# Ai-film
-An ai film about vancouver
-
 # Between the Rain and the Glass | 《雨幕与玻璃之间》
 
 > A 15-minute bilingual (**English & Chinese**) mini-documentary set in Metro Vancouver — examining immigration, Canada's structural social challenges, and grassroots hope for the future.
@@ -29,7 +24,7 @@ An ai film about vancouver
 All human contributors and cloud Agents synchronize strictly through this directory layout:
 
 ```text
-vancouver-doc/
+Ai-film/
 ├── README.md                              # Project architecture & multi-Agent contracts (this file)
 ├── docs/
 │   ├── 00-中文总览与拍摄手册.md             # Chinese master overview + bilingual script reference
