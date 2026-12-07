@@ -105,7 +105,7 @@ class ShotQCTests(unittest.TestCase):
             self.assertFalse((root / "CH1-01.mp4").exists())
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
-    def test_mkv_duration_gate_allows_one_frame_of_timestamp_rounding(self):
+    def test_duration_gate_accepts_timestamp_rounding_but_not_a_missing_frame(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "CH1-01_source.mkv"
             models = qc.face_models()
@@ -116,6 +116,13 @@ class ShotQCTests(unittest.TestCase):
                     shot = qc.inspect(source, source.name, models, "clear")
                     self.assertAlmostEqual(shot["media"]["duration_sec"], duration, delta=0.002)
                     self.assertEqual("duration" in {issue["check"] for issue in shot["issues"]}, too_short)
+
+            source = source.with_suffix(".mp4")
+            qc.run("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=128x128:r=30:d=8",
+                   "-frames:v", "239", "-c:v", "libx264", str(source))
+            shot = qc.inspect(source, source.name, models, "clear")
+            self.assertAlmostEqual(shot["media"]["duration_sec"], 239 / 30, places=5)
+            self.assertIn("duration", {issue["check"] for issue in shot["issues"]})
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_render_converts_rgb_lut_pixels_to_bt709(self):

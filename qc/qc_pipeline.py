@@ -264,8 +264,8 @@ def classify(shot, privacy_review):
             add_issue(shot, "frame_rate", "RESHOOT",
                       "Set 30 fps for standard coverage or 60 fps for planned slow motion.")
         # Packet timestamps can round the last frame's duration down.
-        frame_interval = 1 / media["fps"] if media["fps"] else 0
-        if (media["duration_sec"] or 0) + frame_interval < 8:
+        tolerance = 0.5 / media["fps"] if media["fps"] else 0
+        if (media["duration_sec"] or 0) + tolerance < 8:
             add_issue(shot, "duration", "RESHOOT",
                       "Record 10–15 seconds; hold the phone still for two seconds at both ends.")
         if len(frames) < 3:
