@@ -39,7 +39,7 @@ Ai-film/
 │   ├── raw/CH1/ ... CH6/                  # Original Pixel 6 4K clips: CH1-01_coal-harbour.mp4
 │   └── graded/                            # QC-passed, stabilized, LUT-graded clips ready for Remotion
 ├── qc/
-│   ├── qc_pipeline.py                     # Automated FFprobe/OpenCV + VLM shot review script
+│   ├── qc_pipeline.py                     # Local FFprobe/FFmpeg and OpenCV shot review script
 │   └── reports/                           # Per-batch JSON & Markdown QC reports (PASS / FIX / RESHOOT)
 ├── assets/
 │   ├── stock/                             # CC0 / open-license aerial & macro B-roll + licenses.json
@@ -86,6 +86,55 @@ Example:
 - Lock focus & pull exposure down **~-0.5 EV** to protect skies and wet-street neon
 - Record **10–15 seconds per take** + **15 seconds of pure ambient room tone** per location
 - **Ethics rule (DTES / sensitive areas)**: Film architecture, street signs, reflections, and wide silhouettes only — never close-ups of vulnerable individuals' faces.
+
+### Run Shot QC
+
+Use Python 3.10+ and an FFmpeg build with `ffprobe`, `libx264`, `deshake`, and `lut3d`
+(`zscale` and `tonemap` are also needed for HDR phone video). Download original files from
+Drive to a local folder; no Drive credentials or cloud vision service are needed by the script.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r qc/requirements.txt
+python qc/qc_pipeline.py                       # Inspect footage/raw recursively
+python qc/qc_pipeline.py /path/to/drive-download  # Or give a local folder or file
+```
+
+The script writes JSON and Markdown to `qc/reports/YYYY-MM-DD-qc.*` using the local
+date (override with `--date YYYY-MM-DD`). Use `--report-dir` and `--graded-dir` for
+separate runs; a report with the same date and directory replaces the previous report.
+Video QC checks the Pixel capture spec and samples five frames for soft focus or
+raindrop blur, clipped luma, near-horizontal lines, overlay space, and face candidates.
+Room-tone video files named `*_ambient.mp4` are not treated as shot takes, even
+if listed in a privacy review for the batch.
+The recommended 4s window is an estimate from those samples, not a frame-by-frame
+edit. Stills get framing, exposure, horizon, overlay, and privacy checks only.
+
+- **PASS**: no blocking or fix-level issue found. **FIX**: review or correct the noted
+  issue. **RESHOOT**: capture a replacement or recover an undamaged original as noted.
+- Face detection can miss faces or flag other objects. It does not identify people,
+  determine vulnerability, or clear DTES privacy. A reviewer must check the **entire
+  original**, including reflections, before clearing it. For sensitive footage, use
+  only architecture, signage, or non-identifiable wide silhouettes.
+- To export, supply `--privacy-review /path/to/review.json`. For each reviewed
+  clip, record its input-relative path, decision, and the SHA-256 of those exact
+  bytes (run `sha256sum /path/to/reviewed.mp4`):
+
+  ```json
+  {"CH1/CH1-01_coal-harbour.mp4": {"status": "clear", "sha256": "<64-character hash>"}}
+  ```
+
+  Only `"clear"` or `"unsafe"` is accepted. Unreviewed or replaced clips are held
+  from export; unsafe clips are marked RESHOOT. A clear, uniquely named PASS/FIX video is
+  deshaken and graded using its chapter look to `footage/graded/{SHOT_ID}.mp4` in
+  SDR, with audio retained where present. The export is full length so the source
+  trim times still apply. Use a fresh output directory for each batch to avoid
+  mistaking a previously graded file for a current clearance.
+
+See the [Dec 5 photo sample](qc/reports/2026-12-05-qc.md) for real still-frame
+results. No originals or screenshots are included. Run the tests with
+`python -m unittest discover -s qc/tests -v`.
 
 ---
 
