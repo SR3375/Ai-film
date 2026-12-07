@@ -63,6 +63,27 @@ class ShotQCTests(unittest.TestCase):
             self.assertIsNone(shot["graded_output"])
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_render_converts_rgb_lut_pixels_to_bt709(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.mp4"
+            qc.run("ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=128x128:r=30:d=1",
+                   "-c:v", "libx264", str(source))
+            shot = {"shot_id": "CH1-01", "media": qc.probe(source)}
+
+            def identity_lut(path, _chapter):
+                path.write_text("LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n"
+                                "0 0 1\n1 0 1\n0 1 1\n1 1 1\n")
+
+            with patch.object(qc, "write_lut", side_effect=identity_lut):
+                qc.render(source, shot, root, qc.file_sha256(source))
+            target = root / shot["graded_output"]
+            y = qc.run("ffmpeg", "-v", "error", "-i", str(target), "-vf", "extractplanes=y",
+                       "-frames:v", "1", "-f", "rawvideo", "pipe:1")
+            # Limited-range red has luma 63 in BT.709, vs. 81 in BT.601.
+            self.assertAlmostEqual(float(np.frombuffer(y, dtype=np.uint8).mean()), 63, delta=3)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_4k_video_reports_and_exports_only_after_review(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

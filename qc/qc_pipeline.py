@@ -371,7 +371,8 @@ def render(path, shot, out_dir, reviewed_sha256):
         filters = ["deshake=edge=mirror"]
         if shot["media"]["color_transfer"] in HDR_TRANSFERS:
             filters.append(HDR_TO_SDR)
-        filters.extend(("format=gbrp", "lut3d=file=chapter.cube", "format=yuv420p"))
+        filters.extend(("format=gbrp", "lut3d=file=chapter.cube",
+                        "scale=out_color_matrix=bt709:out_range=tv", "format=yuv420p"))
         run(
             "ffmpeg", "-v", "error", "-xerror", "-nostdin", "-threads", "2", "-i", str(path),
             "-map", f"0:{shot['media']['stream_index']}", "-map", "0:a:0?",
