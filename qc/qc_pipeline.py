@@ -476,6 +476,7 @@ def main(argv=None):
     paths = sorted(
         path for path in (root.rglob("*") if root.is_dir() else [root])
         if path.is_file() and path.suffix.lower() in VIDEOS | STILLS and not path.is_relative_to(graded_dir)
+        and not (path.suffix.lower() in VIDEOS and path.stem.lower().endswith("_ambient"))
     )
     if not paths:
         parser.error("No supported media files found")
