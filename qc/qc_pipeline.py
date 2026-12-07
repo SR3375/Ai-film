@@ -479,11 +479,12 @@ def main(argv=None):
         parser.error(f"Input does not exist: {args.input}")
     base = root if root.is_dir() else root.parent
     graded_dir = args.graded_dir.resolve()
-    paths = sorted(
+    media_paths = sorted(
         path for path in (root.rglob("*") if root.is_dir() else [root])
         if path.is_file() and path.suffix.lower() in VIDEOS | STILLS and not path.is_relative_to(graded_dir)
-        and not (path.suffix.lower() in VIDEOS and path.stem.lower().endswith("_ambient"))
     )
+    paths = [path for path in media_paths
+             if not (path.suffix.lower() in VIDEOS and path.stem.lower().endswith("_ambient"))]
     if not paths:
         parser.error("No supported media files found")
     if any(path.suffix.lower() in VIDEOS for path in paths):
@@ -493,7 +494,7 @@ def main(argv=None):
     sources = [path.relative_to(base).as_posix() for path in paths]
     try:
         review = load_review(args.privacy_review)
-        if set(review) - set(sources):
+        if set(review) - {path.relative_to(base).as_posix() for path in media_paths}:
             raise ValueError("Privacy review includes paths not present in this input")
         cv2.setNumThreads(2)
         models = face_models()

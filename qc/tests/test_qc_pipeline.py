@@ -109,7 +109,8 @@ class ShotQCTests(unittest.TestCase):
                 "-vf", "scale=3840:2160", "-c:v", "libx264", "-threads", "4",
                 "-preset", "ultrafast", "-c:a", "aac", str(source),
             )
-            shutil.copyfile(source, root / "CH1-01_ambient.mp4")
+            ambient = root / "CH1-01_ambient.mp4"
+            shutil.copyfile(source, ambient)
             reports, graded = root / "reports", root / "graded"
             json_path = reports / "2026-12-05-qc.json"
             args = [str(root), "--report-dir", str(reports), "--graded-dir", str(graded),
@@ -126,7 +127,10 @@ class ShotQCTests(unittest.TestCase):
             self.assertIsNone(pending["graded_output"])
             self.assertFalse(graded.exists())
 
-            review.write_text(json.dumps({source.name: {"status": "clear", "sha256": qc.file_sha256(source)}}))
+            review.write_text(json.dumps({
+                source.name: {"status": "clear", "sha256": qc.file_sha256(source)},
+                ambient.name: {"status": "clear", "sha256": qc.file_sha256(ambient)},
+            }))
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(qc.main(args), 0)
             shots = json.loads(json_path.read_text())["shots"]

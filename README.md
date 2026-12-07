@@ -106,7 +106,8 @@ date (override with `--date YYYY-MM-DD`). Use `--report-dir` and `--graded-dir` 
 separate runs; a report with the same date and directory replaces the previous report.
 Video QC checks the Pixel capture spec and samples five frames for soft focus or
 raindrop blur, clipped luma, near-horizontal lines, overlay space, and face candidates.
-Room-tone video files named `*_ambient.mp4` are not treated as shot takes.
+Room-tone video files named `*_ambient.mp4` are not treated as shot takes, even
+if listed in a privacy review for the batch.
 The recommended 4s window is an estimate from those samples, not a frame-by-frame
 edit. Stills get framing, exposure, horizon, overlay, and privacy checks only.
 
