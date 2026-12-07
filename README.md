@@ -115,10 +115,16 @@ edit. Stills get framing, exposure, horizon, overlay, and privacy checks only.
   determine vulnerability, or clear DTES privacy. A reviewer must check the **entire
   original**, including reflections, before clearing it. For sensitive footage, use
   only architecture, signage, or non-identifiable wide silhouettes.
-- To export, supply `--privacy-review /path/to/review.json`: a JSON object mapping
-  input-relative paths to `"clear"` or `"unsafe"`, e.g.
-  `{"CH1/CH1-01_coal-harbour.mp4": "clear"}`. Unreviewed clips are held from
-  export; unsafe clips are marked RESHOOT. A clear, uniquely named PASS/FIX video is
+- To export, supply `--privacy-review /path/to/review.json`. For each reviewed
+  clip, record its input-relative path, decision, and the SHA-256 of those exact
+  bytes (run `sha256sum /path/to/reviewed.mp4`):
+
+  ```json
+  {"CH1/CH1-01_coal-harbour.mp4": {"status": "clear", "sha256": "<64-character hash>"}}
+  ```
+
+  Only `"clear"` or `"unsafe"` is accepted. Unreviewed or replaced clips are held
+  from export; unsafe clips are marked RESHOOT. A clear, uniquely named PASS/FIX video is
   deshaken and graded using its chapter look to `footage/graded/{SHOT_ID}.mp4` in
   SDR, with audio retained where present. The export is full length so the source
   trim times still apply. Use a fresh output directory for each batch to avoid

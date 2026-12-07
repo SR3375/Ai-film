@@ -63,18 +63,21 @@ class ShotQCTests(unittest.TestCase):
             json_path = reports / "2026-12-05-qc.json"
             args = [str(source), "--report-dir", str(reports), "--graded-dir", str(graded),
                     "--date", "2026-12-05"]
+            review = root / "review.json"
+            review.write_text(json.dumps({source.name: {"status": "clear", "sha256": "0" * 64}}))
+            args += ["--privacy-review", str(review)]
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(qc.main(args), 0)
             pending = json.loads(json_path.read_text())["shots"][0]
             self.assertEqual(pending["verdict"], "FIX")
             self.assertEqual(pending["privacy_review"], "pending")
+            self.assertIn("privacy_review_mismatch", {issue["check"] for issue in pending["issues"]})
             self.assertIsNone(pending["graded_output"])
             self.assertFalse(graded.exists())
 
-            review = root / "review.json"
-            review.write_text(json.dumps({source.name: "clear"}))
+            review.write_text(json.dumps({source.name: {"status": "clear", "sha256": qc.file_sha256(source)}}))
             with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(qc.main(args + ["--privacy-review", str(review)]), 0)
+                self.assertEqual(qc.main(args), 0)
             cleared = json.loads(json_path.read_text())["shots"][0]
             self.assertEqual(cleared["verdict"], "PASS")
             self.assertEqual(len(cleared["frames"]), 5)

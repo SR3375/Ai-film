@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from datetime import date
 from fractions import Fraction
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -355,7 +356,7 @@ def write_lut(path, chapter):
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def render(path, shot, out_dir):
+def render(path, shot, out_dir, reviewed_sha256):
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{shot['shot_id']}.mp4"
     with tempfile.TemporaryDirectory(dir=out_dir) as name:
@@ -373,6 +374,11 @@ def render(path, shot, out_dir):
             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "aac", "-movflags", "+faststart", "graded.mp4", cwd=work,
         )
+        if file_sha256(path) != reviewed_sha256:
+            shot["privacy_review"] = "pending"
+            add_issue(shot, "privacy", "FIX",
+                      "Source changed after privacy verification. Review the entire current file before exporting.")
+            return
         (work / "graded.mp4").replace(target)
     shot["graded_output"] = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else target.name
 
@@ -420,12 +426,24 @@ def report_markdown(report):
     return "\n".join(lines)
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as media:
+        for block in iter(lambda: media.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def load_review(path):
     if path is None:
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or any(value not in ("clear", "unsafe") for value in data.values()):
-        raise ValueError("Privacy review must be a JSON object mapping source paths to clear or unsafe")
+    if not isinstance(data, dict) or any(
+        not isinstance(entry, dict) or entry.get("status") not in ("clear", "unsafe")
+        or not isinstance(entry.get("sha256"), str) or not re.fullmatch(r"[a-fA-F0-9]{64}", entry["sha256"])
+        for entry in data.values()
+    ):
+        raise ValueError("Privacy review must map source paths to objects with status (clear or unsafe) and SHA-256")
     return data
 
 
@@ -436,7 +454,7 @@ def main(argv=None):
     parser.add_argument("--report-dir", type=Path, default=ROOT / "qc/reports")
     parser.add_argument("--graded-dir", type=Path, default=ROOT / "footage/graded")
     parser.add_argument("--date", type=date.fromisoformat, default=date.today(), help="report date (YYYY-MM-DD)")
-    parser.add_argument("--privacy-review", type=Path, help="JSON map of input-relative paths to clear or unsafe")
+    parser.add_argument("--privacy-review", type=Path, help="JSON map of input-relative paths to status and SHA-256")
     args = parser.parse_args(argv)
 
     root = args.input.resolve()
@@ -464,8 +482,26 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
-    shots = [inspect(path, source, models, review.get(source, "pending"))
-             for path, source in zip(paths, sources)]
+    shots = []
+    verified_hashes = {}
+    for path, source in zip(paths, sources):
+        entry = review.get(source)
+        status = "pending"
+        if entry:
+            approved_hash = entry["sha256"].lower()
+            try:
+                matches = file_sha256(path) == approved_hash
+            except OSError:
+                matches = False
+            if matches:
+                status = entry["status"]
+                verified_hashes[source] = approved_hash
+        shot = inspect(path, source, models, status)
+        if entry and status == "pending":
+            add_issue(shot, "privacy_review_mismatch", "FIX",
+                      "This source does not match its reviewed SHA-256. Review the entire current source "
+                      "and record its new hash before exporting.")
+        shots.append(shot)
     eligible_ids = Counter(shot["shot_id"] for shot in shots
                            if shot["kind"] == "video" and shot["verdict"] != "RESHOOT")
     failed = False
@@ -479,7 +515,7 @@ def main(argv=None):
         if shot["privacy_review"] != "clear" or not shot["shot_id"]:
             continue
         try:
-            render(path, shot, graded_dir)
+            render(path, shot, graded_dir, verified_hashes[shot["source"]])
         except (ValueError, OSError) as exc:
             failed = True
             print(f"{shot['source']}: {str(exc).replace(str(path), shot['source'])}", file=sys.stderr)
