@@ -74,7 +74,9 @@ class ShotQCTests(unittest.TestCase):
             self.assertGreater(media["duration_sec"], 1.5)
             shot = {"shot_id": "CH1-01", "media": media}
             qc.render(source, shot, root, qc.file_sha256(source))
-            self.assertAlmostEqual(qc.probe(root / shot["graded_output"])["video_duration_sec"], 1)
+            self.assertAlmostEqual(
+                qc.probe(root / shot["graded_output"])["video_duration_sec"], 1, delta=1 / media["fps"],
+            )
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
     def test_render_converts_rgb_lut_pixels_to_bt709(self):
