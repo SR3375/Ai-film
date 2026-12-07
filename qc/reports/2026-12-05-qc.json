@@ -1,0 +1,778 @@
+{
+  "date": "2026-12-05",
+  "counts": {
+    "PASS": 0,
+    "FIX": 15,
+    "RESHOOT": 1
+  },
+  "shots": [
+    {
+      "source": "IMG_20261205_092231.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 361.91,
+          "shadow_clip_fraction": 0.0001,
+          "highlight_clip_fraction": 0.0153,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1074,
+            "upper-center": 0.1159,
+            "upper-right": 0.0719,
+            "lower-left": 0.0218,
+            "lower-right": 0.0349
+          },
+          "largest_detected_face_height_fraction": 0.0694
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-left",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_115404.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 1123.59,
+          "shadow_clip_fraction": 0.0142,
+          "highlight_clip_fraction": 0.0,
+          "horizon_estimate_deg": 8.06,
+          "overlay_edge_fraction": {
+            "upper-left": 0.0628,
+            "upper-center": 0.0955,
+            "upper-right": 0.1067,
+            "lower-left": 0.0293,
+            "lower-right": 0.088
+          },
+          "largest_detected_face_height_fraction": 0.0
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-left",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "FIX",
+          "note": "Check the true horizon against the guide lines; level it with a small rotate/crop, or reshoot with the Pixel grid and level if cropping cuts the subject."
+        },
+        {
+          "check": "privacy",
+          "severity": "INFO",
+          "note": "No sampled face candidate; not a clearance. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_122652.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 441.51,
+          "shadow_clip_fraction": 0.0299,
+          "highlight_clip_fraction": 0.0001,
+          "horizon_estimate_deg": -1.97,
+          "overlay_edge_fraction": {
+            "upper-left": 0.0986,
+            "upper-center": 0.0725,
+            "upper-right": 0.0529,
+            "lower-left": 0.0446,
+            "lower-right": 0.0757
+          },
+          "largest_detected_face_height_fraction": 0.0792
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-left",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_144057.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 1493.58,
+          "shadow_clip_fraction": 0.0212,
+          "highlight_clip_fraction": 0.0016,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1758,
+            "upper-center": 0.28,
+            "upper-right": 0.1887,
+            "lower-left": 0.0663,
+            "lower-right": 0.0558
+          },
+          "largest_detected_face_height_fraction": 0.1139
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_144101.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 734.41,
+          "shadow_clip_fraction": 0.0111,
+          "highlight_clip_fraction": 0.0013,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.0534,
+            "upper-center": 0.1089,
+            "upper-right": 0.102,
+            "lower-left": 0.0971,
+            "lower-right": 0.0794
+          },
+          "largest_detected_face_height_fraction": 0.0639
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "upper-left",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_144935.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "RESHOOT",
+      "media": {
+        "width": 3488,
+        "height": 4640
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 162.46,
+          "shadow_clip_fraction": 0.0,
+          "highlight_clip_fraction": 0.0421,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1186,
+            "upper-center": 0.0569,
+            "upper-right": 0.049,
+            "lower-left": 0.0187,
+            "lower-right": 0.0127
+          },
+          "largest_detected_face_height_fraction": 0.3958
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "RESHOOT",
+          "note": "Hold Pixel 6 horizontally and enable the 16:9 video grid. Keep the subject inside the crop and leave space for graphics."
+        },
+        {
+          "check": "highlight_clipping",
+          "severity": "FIX",
+          "note": "Check whether the bright area is a key subject. For lost detail, reshoot at about −0.5 EV, checking the sky, wet reflections and neon before rolling."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible close-up face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_153045.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 567.17,
+          "shadow_clip_fraction": 0.0001,
+          "highlight_clip_fraction": 0.0064,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.0829,
+            "upper-center": 0.07,
+            "upper-right": 0.0311,
+            "lower-left": 0.0335,
+            "lower-right": 0.0699
+          },
+          "largest_detected_face_height_fraction": 0.0889
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "upper-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_172736.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 846.47,
+          "shadow_clip_fraction": 0.0151,
+          "highlight_clip_fraction": 0.0006,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.2156,
+            "upper-center": 0.2374,
+            "upper-right": 0.167,
+            "lower-left": 0.0358,
+            "lower-right": 0.0188
+          },
+          "largest_detected_face_height_fraction": 0.0958
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_172842.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 1116.24,
+          "shadow_clip_fraction": 0.0833,
+          "highlight_clip_fraction": 0.001,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.2095,
+            "upper-center": 0.2445,
+            "upper-right": 0.1566,
+            "lower-left": 0.0343,
+            "lower-right": 0.0179
+          },
+          "largest_detected_face_height_fraction": 0.0
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "INFO",
+          "note": "No sampled face candidate; not a clearance. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_175108.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 726.66,
+          "shadow_clip_fraction": 0.0891,
+          "highlight_clip_fraction": 0.0013,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1631,
+            "upper-center": 0.1772,
+            "upper-right": 0.1289,
+            "lower-left": 0.0445,
+            "lower-right": 0.0245
+          },
+          "largest_detected_face_height_fraction": 0.0
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "INFO",
+          "note": "No sampled face candidate; not a clearance. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_175514.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 462.53,
+          "shadow_clip_fraction": 0.0722,
+          "highlight_clip_fraction": 0.0011,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1412,
+            "upper-center": 0.1769,
+            "upper-right": 0.1336,
+            "lower-left": 0.0314,
+            "lower-right": 0.0242
+          },
+          "largest_detected_face_height_fraction": 0.0
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "INFO",
+          "note": "No sampled face candidate; not a clearance. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_175625.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 974.26,
+          "shadow_clip_fraction": 0.057,
+          "highlight_clip_fraction": 0.001,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1915,
+            "upper-center": 0.2388,
+            "upper-right": 0.1618,
+            "lower-left": 0.0384,
+            "lower-right": 0.025
+          },
+          "largest_detected_face_height_fraction": 0.1167
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_180113.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 211.67,
+          "shadow_clip_fraction": 0.0186,
+          "highlight_clip_fraction": 0.0009,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1504,
+            "upper-center": 0.1281,
+            "upper-right": 0.0776,
+            "lower-left": 0.0485,
+            "lower-right": 0.0201
+          },
+          "largest_detected_face_height_fraction": 0.3333
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible close-up face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_180752.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 1182.43,
+          "shadow_clip_fraction": 0.0187,
+          "highlight_clip_fraction": 0.002,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1675,
+            "upper-center": 0.1445,
+            "upper-right": 0.1322,
+            "lower-left": 0.0791,
+            "lower-right": 0.0309
+          },
+          "largest_detected_face_height_fraction": 0.1264
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible close-up face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_180947.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 1007.54,
+          "shadow_clip_fraction": 0.1031,
+          "highlight_clip_fraction": 0.0011,
+          "horizon_estimate_deg": null,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1976,
+            "upper-center": 0.227,
+            "upper-right": 0.1475,
+            "lower-left": 0.0435,
+            "lower-right": 0.0206
+          },
+          "largest_detected_face_height_fraction": 0.0708
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-right",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "horizon",
+          "severity": "INFO",
+          "note": "No dominant near-horizontal line; check the actual horizon or architectural verticals by eye."
+        },
+        {
+          "check": "privacy",
+          "severity": "FIX",
+          "note": "Possible face detected. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    },
+    {
+      "source": "IMG_20261205_184109.jpg",
+      "shot_id": null,
+      "kind": "still",
+      "verdict": "FIX",
+      "media": {
+        "width": 4000,
+        "height": 3000
+      },
+      "frames": [
+        {
+          "time_sec": null,
+          "sharpness": 1080.04,
+          "shadow_clip_fraction": 0.0038,
+          "highlight_clip_fraction": 0.0096,
+          "horizon_estimate_deg": 0.94,
+          "overlay_edge_fraction": {
+            "upper-left": 0.1491,
+            "upper-center": 0.1764,
+            "upper-right": 0.1464,
+            "lower-left": 0.0736,
+            "lower-right": 0.0884
+          },
+          "largest_detected_face_height_fraction": 0.0
+        }
+      ],
+      "privacy_review": "pending",
+      "overlay_region": "lower-left",
+      "trim_window": null,
+      "graded_output": null,
+      "issues": [
+        {
+          "check": "framing",
+          "severity": "FIX",
+          "note": "Preview a 16:9 crop around the subject. If it loses important detail or overlay space, reshoot horizontally with the 16:9 video grid."
+        },
+        {
+          "check": "overlay_space",
+          "severity": "FIX",
+          "note": "Test the Remotion overlay in the lower-left zone. If it obscures the scene, reshoot with the subject offset and a quiet, evenly lit third opposite it."
+        },
+        {
+          "check": "privacy",
+          "severity": "INFO",
+          "note": "No sampled face candidate; not a clearance. Review the entire source for identifiable people and reflections. In DTES, keep only architecture, signs, reflections without faces or wide silhouettes."
+        }
+      ]
+    }
+  ]
+}

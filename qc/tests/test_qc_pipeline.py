@@ -1,0 +1,92 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+import cv2
+import numpy as np
+
+from qc import qc_pipeline as qc
+
+
+class ShotQCTests(unittest.TestCase):
+    def test_horizontal_line_and_clipping(self):
+        frame = np.full((540, 960, 3), 130, dtype=np.uint8)
+        frame[:, :96] = 0
+        frame[:, -96:] = 255
+        cv2.line(frame, (120, 240), (840, 290), (200, 200, 200), 2)
+        measured = qc.measure(frame, None, qc.face_models())
+        self.assertAlmostEqual(measured["shadow_clip_fraction"], 0.1)
+        self.assertAlmostEqual(measured["highlight_clip_fraction"], 0.1)
+        self.assertAlmostEqual(measured["horizon_estimate_deg"], 4, delta=0.5)
+
+    def test_trim_prefers_clearer_tail_and_keeps_four_seconds(self):
+        frames = [
+            dict(time_sec=t, sharpness=s, shadow_clip_fraction=0, highlight_clip_fraction=0,
+                 overlay_edge_fraction={"upper-left": 0}, horizon_estimate_deg=None,
+                 largest_detected_face_height_fraction=0)
+            for t, s in ((0.2, 10), (2, 12), (4, 60), (6, 120), (8.1, 120))
+        ]
+        trim = qc.best_trim(frames, 8.37, "upper-left")
+        self.assertGreater(trim["start_sec"], 4)
+        self.assertLessEqual(trim["end_sec"], 8.37)
+        self.assertAlmostEqual(trim["end_sec"] - trim["start_sec"], 4)
+        self.assertIsNone(qc.best_trim(frames, 3.9, "upper-left"))
+
+    def test_still_only_checks_and_manual_privacy_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "frame.jpg"
+            cv2.imwrite(str(path), np.full((360, 480, 3), 128, dtype=np.uint8))
+            shot = qc.inspect(path, path.name, qc.face_models(), "pending")
+            self.assertEqual(shot["verdict"], "FIX")
+            self.assertEqual({issue["check"] for issue in shot["issues"]}, {"framing", "horizon", "privacy"})
+            self.assertIsNone(shot["trim_window"])
+            self.assertIsNone(shot["graded_output"])
+            self.assertEqual(qc.inspect(path, path.name, qc.face_models(), "unsafe")["verdict"], "RESHOOT")
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires FFmpeg")
+    def test_4k_video_reports_and_exports_only_after_review(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "CH1-01_synthetic.mp4"
+            qc.run(
+                "ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                "color=c=0x557798:s=640x360:r=30:d=8,drawgrid=w=36:h=36:t=2:c=0x9bb9cd",
+                "-f", "lavfi", "-i", "sine=frequency=440:duration=8", "-filter_threads", "2",
+                "-vf", "scale=3840:2160", "-c:v", "libx264", "-threads", "4",
+                "-preset", "ultrafast", "-c:a", "aac", str(source),
+            )
+            reports, graded = root / "reports", root / "graded"
+            json_path = reports / "2026-12-05-qc.json"
+            args = [str(source), "--report-dir", str(reports), "--graded-dir", str(graded),
+                    "--date", "2026-12-05"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(qc.main(args), 0)
+            pending = json.loads(json_path.read_text())["shots"][0]
+            self.assertEqual(pending["verdict"], "FIX")
+            self.assertEqual(pending["privacy_review"], "pending")
+            self.assertIsNone(pending["graded_output"])
+            self.assertFalse(graded.exists())
+
+            review = root / "review.json"
+            review.write_text(json.dumps({source.name: "clear"}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(qc.main(args + ["--privacy-review", str(review)]), 0)
+            cleared = json.loads(json_path.read_text())["shots"][0]
+            self.assertEqual(cleared["verdict"], "PASS")
+            self.assertEqual(len(cleared["frames"]), 5)
+            self.assertEqual(cleared["media"]["fps"], 30)
+            trim = cleared["trim_window"]
+            self.assertAlmostEqual(trim["end_sec"] - trim["start_sec"], 4)
+            self.assertIn("Suggested 4s trim", (reports / "2026-12-05-qc.md").read_text())
+            self.assertEqual(cleared["graded_output"], "CH1-01.mp4")
+            result = qc.probe(graded / cleared["graded_output"])
+            self.assertEqual((result["width"], result["height"], result["fps"]), (3840, 2160, 30))
+            self.assertAlmostEqual(result["duration_sec"], 8)
+
+
+if __name__ == "__main__":
+    unittest.main()
