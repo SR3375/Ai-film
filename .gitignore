@@ -1,0 +1,32 @@
+# Large media & rendered video outputs (sync via cloud storage / LFS)
+footage/raw/**/*.mp4
+footage/raw/**/*.mov
+footage/raw/**/*.MP4
+footage/raw/**/*.MOV
+footage/graded/**/*.mp4
+footage/graded/**/*.mov
+assets/stock/**/*.mp4
+assets/stock/**/*.mov
+assets/audio/**/*.wav
+assets/audio/**/*.mp3
+assets/sfx/**/*.wav
+assets/sfx/**/*.mp3
+remotion/out/
+
+# Node / Remotion
+node_modules/
+remotion/node_modules/
+.cache/
+dist/
+
+# Python / QC
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets & OS
+.env
+.env.local
+.DS_Store
+Thumbs.db
